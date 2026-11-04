@@ -3,10 +3,9 @@ import { newGrid, toPng } from "../lib/grid.mjs";
 
 // Pulls the doll and the colour palette out of the game's drawing code
 // and saves them as plain files the converter can use:
-//   assets/doll-body.png   body, face and underwear (96 × 144)
+//   assets/doll-body.png   body, face and underwear (192 × 288)
 //   assets/doll-arms.png   arms, drawn over dresses
 //   assets/doll.png        both together
-//   assets/mannequin.png   the doll ×8 on green, sent to Gemini in test B
 //   assets/wig-*.png       her own hair (dark brown hime cut) for previews
 //   assets/sample-jsk.png  the drawn bunny JSK, used by test:fit
 //   assets/palette.json    every colour a piece is allowed to use
@@ -38,10 +37,6 @@ fs.writeFileSync(new URL("doll-body.png", out), await toPng(body));
 fs.writeFileSync(new URL("doll-arms.png", out), await toPng(arms));
 fs.writeFileSync(new URL("doll.png", out), await toPng(doll));
 
-const green = newGrid(doll.w, doll.h);
-for (let i = 0; i < green.data.length; i += 4) green.data.set([0, 255, 0, 255], i);
-fs.writeFileSync(new URL("mannequin.png", out), await toPng(merged(green, doll), 8));
-
 const wig = api.ITEMS.find(i => i.id === "hime");
 fs.writeFileSync(new URL("wig-back.png", out), await toPng(toGrid(api.getPart(wig, "dark", "hairBack").b)));
 fs.writeFileSync(new URL("wig-front.png", out), await toPng(toGrid(api.getPart(wig, "dark", "hairFront").b)));
@@ -52,4 +47,4 @@ fs.writeFileSync(new URL("sample-jsk.png", out), await toPng(toGrid(api.composit
 const palette = [...new Set(Object.entries(api.R).filter(([k]) => k !== "skin").flatMap(([, ramp]) => ramp))];
 fs.writeFileSync(new URL("palette.json", out), JSON.stringify(palette, null, 2) + "\n");
 
-console.log(`Saved the doll, mannequin, sample JSK and a ${palette.length}-colour palette to assets/.`);
+console.log(`Saved the doll, wig, sample JSK and a ${palette.length}-colour palette to assets/.`);

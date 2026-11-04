@@ -9,8 +9,7 @@
     "export-doll": "node scripts/export-doll.mjs",
     "test:fit": "node scripts/test-fit.mjs",
     "standins": "node --env-file-if-exists=.env.local scripts/make-standins.mjs",
-    "convert": "node --env-file-if-exists=.env.local scripts/convert.mjs",
-    "test:ab": "node --env-file-if-exists=.env.local scripts/test-ab.mjs"
+    "convert": "node --env-file-if-exists=.env.local scripts/convert.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

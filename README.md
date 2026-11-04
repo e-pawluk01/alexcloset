@@ -4,9 +4,9 @@ A 16-bit lolita dress-up game for Alex, made from her real wardrobe.
 
 - `app/` — the site: title screen with password (`/`), the game (`/closet`), and adding a piece (`/add`).
 - `lib/game/engine.js` — the game itself, moved over from `prototype/index.html` (the approved look and feel).
-- `lib/spec.mjs` — the doll's exact pixel measurements and where each kind of piece sits.
+- `lib/spec.mjs` — the doll's exact pixel measurements (192 × 288, double resolution) and where each kind of piece sits.
 - `lib/pipeline.mjs` — turns Gemini's drawing into a pixel layer that fits the doll exactly.
-- `supabase/schema.sql` — the tables and storage bucket. Run once in Supabase → SQL Editor.
+- `supabase/schema.sql` — the tables. Run once in Supabase → SQL Editor. Changes after that are in `supabase/migrations/`.
 
 ## Setup
 
@@ -36,14 +36,13 @@ npm run convert -- photo.jpg --slot dress
 
 Slots: `dress`, `top`, `legs`, `shoes`, `head`, `bag`. One Gemini call (about $0.07).
 Results land in `out/<photo name>/`: `item.png`, `preview.png` (the doll wearing it) and `log.json`.
-Add `--reuse` to re-process a saved drawing for free after changing the clean-up code.
+Gemini's drawing is saved as `drawing.png`; add `--reuse` to re-process it for free after changing the clean-up code.
 
 ## Testing
 
 ```bash
 npm run test:fit   # checks the clean-up and fitting code, no Gemini calls
 npm run standins   # makes two stand-in photos in test/photos (about $0.14)
-npm run test:ab -- --reuse   # re-runs the first prompt comparison on saved drawings, free
 ```
 
-If the prototype's doll changes, run `npm run export-doll` to refresh `assets/`.
+If the doll or her default wig changes in `lib/game/engine.js`, run `npm run export-doll` to refresh `assets/`.

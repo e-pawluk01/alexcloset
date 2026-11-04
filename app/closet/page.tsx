@@ -32,14 +32,15 @@ export default function Closet() {
     (async () => {
       const { startGame } = await import("@/lib/game/engine.js");
       try {
-        const res = await fetch("/api/items");
+        const [res, saved] = await Promise.all([fetch("/api/items"), fetch("/api/outfits")]);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error);
         const pieces = await Promise.all((data.pieces as Piece[]).map(async p => ({
           ...p,
           layers: Object.fromEntries(await Promise.all(Object.entries(p.layers).map(async ([z, url]) => [z, await loadImageData(url)]))),
         })));
-        startGame({ pieces });
+        const outfits = saved.ok ? (await saved.json()).outfits : [];
+        startGame({ pieces, outfits, notice: saved.ok ? "" : "Saved outfits couldn't load." });
       } catch (e) {
         startGame({ notice: (e as Error).message });
       }
