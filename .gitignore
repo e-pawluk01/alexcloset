@@ -1,0 +1,9 @@
+node_modules/
+# Keys and passwords never go in git. .env.example is the empty template.
+.env*
+!.env.example
+out/
+.DS_Store
+.next/
+next-env.d.ts
+*.tsbuildinfo

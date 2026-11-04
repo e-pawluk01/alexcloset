@@ -1,0 +1,28 @@
+{
+  "name": "alexs-closet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "export-doll": "node scripts/export-doll.mjs",
+    "test:fit": "node scripts/test-fit.mjs",
+    "standins": "node --env-file-if-exists=.env.local scripts/make-standins.mjs",
+    "convert": "node --env-file-if-exists=.env.local scripts/convert.mjs",
+    "test:ab": "node --env-file-if-exists=.env.local scripts/test-ab.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.0",
+    "next": "^16.4.5",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}

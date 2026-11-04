@@ -1,0 +1,15 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "alexs-closet",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "3210"],
+      "port": 3210
+    },
+    {
+      "name": "alexs-closet (already running)",
+      "url": "http://localhost:3210"
+    }
+  ]
+}
