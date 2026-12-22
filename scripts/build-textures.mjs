@@ -59,11 +59,12 @@ await save("d2-lace", await sharp(await crop(d2, 175, 703, 320, 44, 128, 20)).li
 
 // 3. The frilly one: photographed from above, so every tier curves
 const e = await photo(find("Dress 3", "16.41.10"));
-const cream = contrast(1.35, 200, .62, [1.02, 1, .97]);
-await save("d3-top", await img(unwrap(e, 96, 96, { y0: 132, y1: 402, cx: 477, half: [[132, 100], [230, 116], [300, 100], [402, 86]], tone: cream })));
+// She wears it in white, so the warm shop light is taken out.
+const white = contrast(1.2, 200, .12, [1.06, 1.06, 1.08]);
+await save("d3-top", await img(unwrap(e, 96, 96, { y0: 132, y1: 402, cx: 477, half: [[132, 100], [230, 116], [300, 100], [402, 86]], tone: white })));
 // The lower tiers are see-through net over a dark room, so even the rows out to white lace.
-const level = (t, to) => { for (let j = 0; j < t.h; j++) { const row = t.out.subarray(j * t.w * 3, (j + 1) * t.w * 3), m = row.reduce((a, b) => a + b, 0) / row.length, k = 1 + (to / m - 1) * .85; for (let i = 0; i < row.length; i++) row[i] = Math.min(255, Math.max(120, (row[i] - m) * .8 + m * k)); } return t; };
-await save("d3-skirt", await img(level(unwrap(e, 192, 192, { y0: 412, y1: 985, cx: 474, half: [[412, 120], [450, 270], [540, 345], [660, 405], [780, 440], [985, 455]], dip: [8, 205], inset: .9, tone: cream }), 222)));
+const level = (t, to) => { for (let j = 0; j < t.h; j++) { const row = t.out.subarray(j * t.w * 3, (j + 1) * t.w * 3), m = row.reduce((a, b) => a + b, 0) / row.length, k = 1 + (to / m - 1) * .85; for (let i = 0; i < row.length; i++) row[i] = Math.min(255, Math.max(178, (row[i] - m) * .75 + m * k)); } return t; };
+await save("d3-skirt", await img(level(unwrap(e, 192, 192, { y0: 412, y1: 985, cx: 474, half: [[412, 120], [450, 270], [540, 345], [660, 405], [780, 440], [985, 455]], dip: [8, 205], inset: .9, tone: white }), 243)));
 
 // Boots: leather, fur and the ribbon
 const f = find("Shoes 1", "16.39.04");
