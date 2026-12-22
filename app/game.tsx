@@ -12,10 +12,10 @@ import "./bizarre.css";
 // over it, so she never disappears between the two.
 
 type Worn = { id: string; way?: string } | null;
-type Outfit = { dress: Worn; head: Worn; socks: Worn; shoes: Worn; hair: { id: string; a: string; b: string; mix: number }; eyes: { id: string }; skin: number };
-type Slot = "dress" | "hair" | "head" | "socks" | "shoes" | "eyes";
-type Tab = Slot | "scene";
-type Item = { id: string; slot: Slot; name: string; ways?: string[] };
+type Outfit = { dress: Worn; over: Worn; head: Worn; socks: Worn; shoes: Worn; hair: { id: string; a: string; b: string; mix: number }; eyes: { id: string }; skin: number };
+type Slot = "dress" | "over" | "hair" | "head" | "socks" | "shoes" | "eyes";
+type Tab = Slot | "scene" | "other";
+type Item = { id: string; slot: Slot; tab?: Tab; name: string; ways?: string[] };
 type Stage = { wear(o: Outfit): void; resize(cover: number[]): void; pictures(i: Item[], o: Outfit): Record<string, string>; strike(i: number, quiet?: boolean): void; pose: number; count: number; changed(slot: string): void; place(id: string): void; photo(): Promise<Blob>; face(): void; close(v: boolean): void; stand(v: boolean): void; sound(v: boolean): void; dispose(): void };
 
 const items = ITEMS as Item[], find = byId as Record<string, Item>, hairs = HAIR as Record<string, string[]>;
@@ -64,12 +64,15 @@ export default function Game({ unlocked }: { unlocked: boolean }) {
     if (i.slot === "hair") return change({ ...outfit, hair: { ...outfit.hair, id: i.id } }, "hair");
     if (i.slot === "eyes") return change({ ...outfit, eyes: { id: i.id } }, "eyes");
     // Tapping what she has on takes it off.
-    const off = outfit[i.slot]?.id === i.id; change({ ...outfit, [i.slot]: off ? null : { id: i.id, way: i.ways?.[0] } }, i.slot);
+    const off = outfit[i.slot]?.id === i.id, next = { ...outfit, [i.slot]: off ? null : { id: i.id, way: i.ways?.[0] } };
+    // The poncho's hood is up, so it and a headpiece take turns.
+    if (!off && i.slot === "over") next.head = null; if (!off && i.slot === "head") next.over = null;
+    change(next, i.slot);
   }
 
   const poseButton = <button className="bz-sq bz-pose" title="Next pose" aria-label={`Next pose. Now: ${POSES[pose]}`} onClick={() => strike((pose + 1) % POSES.length)}>Pose</button>;
   const standButton = <button className="bz-sq" aria-label="Her Stand" title="Her Stand" aria-pressed={stand} onClick={() => { setStand(!stand); stage.current?.stand(!stand); }}><PixelIcon name="bunny" size={24} /></button>;
-  const slot: Slot = tab === "scene" ? "dress" : tab, here = tab === "scene";
+  const other = items.filter(i => i.tab === "other" && outfit[i.slot]?.id === i.id), slot: Slot = tab === "scene" ? "dress" : tab === "other" ? "over" : tab, here = tab === "scene";
   const worn = here ? null : outfit[slot], item = worn ? find[worn.id] : null, way = worn && "way" in worn ? worn.way : undefined, { hair } = outfit;
   return (
     <main className="bz" data-open={open}>
@@ -92,7 +95,7 @@ export default function Game({ unlocked }: { unlocked: boolean }) {
           </div>
           {!folded && <>
             <div className="bz-bar">
-              {dyeing ? <div className="bz-pick" role="group" aria-label="Colour style">{MIXES.map((m, i) => <button key={m} aria-pressed={hair.mix === i} onClick={() => change({ ...outfit, hair: { ...hair, mix: i } }, "hair")}><span>{m}</span></button>)}</div> : <b>{here ? PLACES.find(p => p.id === place)!.name : item?.name ?? "Nothing on"}</b>}
+              {dyeing ? <div className="bz-pick" role="group" aria-label="Colour style">{MIXES.map((m, i) => <button key={m} aria-pressed={hair.mix === i} onClick={() => change({ ...outfit, hair: { ...hair, mix: i } }, "hair")}><span>{m}</span></button>)}</div> : <b>{here ? PLACES.find(p => p.id === place)!.name : (tab === "other" ? other.map(i => i.name).join(" + ") : item?.name) || "Nothing on"}</b>}
               {tab === "hair" && <div className="bz-pick"><button className="bz-swap" onClick={() => setDyeing(!dyeing)}><span>{dyeing ? "Styles" : "Colours"}</span></button></div>}
               {item?.ways && item.ways.length > 1 && <div className="bz-chips">{item.ways.map(w => <Swatch key={w} name={colourName(w)} hex={colourHex(w)} on={w === way} pick={() => change({ ...outfit, [slot]: { id: item.id, way: w } }, slot)} />)}</div>}
               {tab === "eyes" && <div className="bz-chips" role="group" aria-label="Skin">{SKINS.map(([name, hex], i) => <Swatch key={name} name={`${name} skin`} hex={hex} on={outfit.skin === i} pick={() => change({ ...outfit, skin: i }, "skin")} />)}</div>}
@@ -101,7 +104,7 @@ export default function Game({ unlocked }: { unlocked: boolean }) {
               {(["a", "b"] as const).slice(0, hair.mix ? 2 : 1).map(k => <div key={k} className="bz-row" role="group" aria-label={k === "a" ? "First colour" : "Second colour"}>{Object.entries(hairs).map(([id, [name, hex]]) => <Swatch key={id} name={name} hex={hex} on={hair[k] === id} pick={() => change({ ...outfit, hair: { ...hair, [k]: id } }, "hair")} />)}</div>)}
             </div> : <div className="bz-cards">
               {here && PLACES.map(p => <button key={p.id} aria-label={p.name} title={p.name} aria-pressed={p.id === place} onClick={() => go(p.id)}>{pictures[p.id] && /* eslint-disable-next-line @next/next/no-img-element -- drawn on the spot, nothing to optimise */ <img src={pictures[p.id]} alt="" />}</button>)}
-              {items.filter(i => i.slot === tab).map(i => <button key={i.id} aria-label={i.name} title={i.name} aria-pressed={worn?.id === i.id} onClick={() => choose(i)}>{pictures[i.id] && /* eslint-disable-next-line @next/next/no-img-element -- drawn on the spot, nothing to optimise */ <img src={pictures[i.id]} alt="" />}</button>)}
+              {items.filter(i => (i.tab ?? i.slot) === tab).map(i => <button key={i.id} aria-label={i.name} title={i.name} aria-pressed={outfit[i.slot]?.id === i.id} onClick={() => choose(i)}>{pictures[i.id] && /* eslint-disable-next-line @next/next/no-img-element -- drawn on the spot, nothing to optimise */ <img src={pictures[i.id]} alt="" />}</button>)}
             </div>}
           </>}
         </div></div>

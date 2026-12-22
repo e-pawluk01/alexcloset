@@ -81,4 +81,25 @@ for (let i = 0; i < W; i++) {
 }
 await save("headband", await sharp(strip, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer());
 await save("charm", await sharp(await crop(g, 708, 492, 72, 106, 32, 46)).modulate({ saturation: 1.6 }).linear(1.5, -20).toBuffer());
+
+// 4. Alex's additions, photographed on burgundy sheets with a flash
+const X = "Alex's additions", at = t => find(X, t);
+// Flash glare and the photographer's shadow are slow changes in brightness: divide them out, keep the weave.
+const even = (t, to, r = 14, k = 1.5) => {
+  const { w, h, out } = t, L = new Float32Array(w * h), res = Buffer.alloc(out.length); for (let i = 0; i < w * h; i++) L[i] = (out[i * 3] + out[i * 3 + 1] + out[i * 3 + 2]) / 3;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, n = 0; for (let j = Math.max(0, y - r); j <= Math.min(h - 1, y + r); j++) for (let i = Math.max(0, x - r); i <= Math.min(w - 1, x + r); i++) { s += L[j * w + i]; n++; } const q = y * w + x, d = (L[q] / (s / n) - 1) * k + 1; for (let c = 0; c < 3; c++) res[q * 3 + c] = Math.max(0, Math.min(255, to[c] * d)); }
+  return { w, h, out: res };
+};
+const band = t => ({ ...t, half: [[t.y0, t.half], [t.y1, t.half]] });
+const IVORY = [244, 241, 246];
+const eyelet = await photo(at("18.32.45")), eyeletBack = await photo(at("18.32.48")), collarBack = await photo(at("18.32.55")), baby = await photo(at("18.33.14")), cape = await photo(at("18.32.23"));
+await save("e1-top", await sharp({ create: { width: 192, height: 72, channels: 3, background: "#fff" } }).composite([
+  { input: await img(even(unwrap(eyelet, 96, 72, { y0: 186, y1: 346, cx: 386, half: [[186, 150], [346, 182]] }), IVORY, 14, 2.2)), left: 0, top: 0 },
+  { input: await img(even(unwrap(eyeletBack, 96, 72, { y0: 95, y1: 312, cx: 372, half: [[95, 150], [312, 188]] }), IVORY, 14, 2.2)), left: 96, top: 0 }]).png().toBuffer());
+await save("e1-skirt", await sharp({ create: { width: 256, height: 96, channels: 3, background: "#fff" } }).composite([
+  { input: await img(even(unwrap(eyelet, 128, 96, { y0: 420, y1: 850, cx: 384, half: [[420, 190], [520, 250], [660, 325], [850, 365]] }), IVORY, 14, 2.1)), left: 0, top: 0 },
+  { input: await img(even(unwrap(eyeletBack, 128, 96, { y0: 378, y1: 830, cx: 368, half: [[378, 195], [500, 260], [640, 330], [830, 365]] }), IVORY, 14, 2.1)), left: 128, top: 0 }]).png().toBuffer());
+await save("e2-cloth", await img(even(unwrap(collarBack, 128, 64, { y0: 480, y1: 740, cx: 370, half: [[480, 170], [740, 300]] }), IVORY, 26, 1.1)));
+await save("e3-lace", await img(even(unwrap(baby, 80, 80, band({ y0: 335, y1: 540, cx: 384, half: 96 })), [140, 118, 134], 18, 1.5)));
+await save("e4-plush", await img(even(unwrap(cape, 48, 48, band({ y0: 480, y1: 640, cx: 270, half: 80 })), [250, 192, 208], 10, 1.9)));
 console.log(fs.readdirSync(OUT).map(f => f + " " + fs.statSync(path.join(OUT, f)).size).join("\n"));
