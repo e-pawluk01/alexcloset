@@ -1,8 +1,7 @@
 import { cookies } from "next/headers";
 import { COOKIE, isUnlocked } from "@/lib/auth";
-import TitleScreen from "./title-screen";
+import Game from "./game";
 
 export default async function Home() {
-  const unlocked = await isUnlocked((await cookies()).get(COOKIE)?.value);
-  return <TitleScreen unlocked={unlocked} />;
+  return <Game unlocked={await isUnlocked((await cookies()).get(COOKIE)?.value)} />;
 }
