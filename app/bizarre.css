@@ -54,6 +54,20 @@
 .bz-row { display: flex; justify-content: space-between; }
 .bz-row .bz-chip { flex: 0 1 36px; }
 
+/* Photo mode */
+.bz-camera { position: absolute; inset: auto 0 max(18px, env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: center; gap: 12px; }
+.bz .bz-shutter { width: 84px; height: 60px; display: grid; place-items: center; border: 4px solid var(--ink); background: var(--hot); box-shadow: 4px 4px 0 var(--ink); }
+.bz .bz-shutter:active { translate: 3px 3px; box-shadow: 1px 1px 0 var(--ink); }
+.bz-shot { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 20px; justify-items: center; align-items: center; padding: max(26px, env(safe-area-inset-top, 0px)) 24px max(26px, env(safe-area-inset-bottom, 0px)); background: rgb(29 10 34 / .82); }
+.bz-shot img { max-width: 100%; max-height: 100%; border: 8px solid var(--paper); outline: 4px solid var(--ink); rotate: -1.5deg; image-rendering: pixelated; }
+.bz-shot div { display: flex; gap: 18px; width: min(100%, 420px); }
+.bz-shot .bz-slab { flex: 1; font-size: 23px; height: 56px; }
+.bz-shot .bz-slab:first-child { background: color-mix(in srgb, var(--paper) 45%, var(--hot)); }
+.bz-shot i { position: absolute; inset: 0; z-index: 1; background: #fff; pointer-events: none; animation: bz-flash .35s steps(4) forwards; }
+.bz-fail { z-index: 2; }
+@keyframes bz-flash { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .bz-shot i { display: none; } }
+
 @media (max-width: 859px) and (max-height: 740px) {
   .bz-title canvas { width: 210px; }
 }
